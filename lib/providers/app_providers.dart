@@ -10,6 +10,8 @@ import '../repositories/booking_repository.dart';
 import '../repositories/review_repository.dart';
 import '../repositories/storage_repository.dart';
 import '../repositories/notification_repository.dart';
+import '../core/services/notification_service.dart';
+import '../core/services/location_service.dart';
 
 // Firebase instances
 final firebaseAuthProvider = Provider<FirebaseAuth>((ref) {
@@ -46,11 +48,19 @@ final reviewRepositoryProvider = Provider<ReviewRepository>((ref) {
 });
 
 final storageRepositoryProvider = Provider<StorageRepository>((ref) {
-  return StorageRepository(storage: ref.watch(firebaseStorageProvider));
+  return StorageRepository();
 });
 
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
   return NotificationRepository(firestore: ref.watch(firestoreProvider));
+});
+
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  return NotificationService();
+});
+
+final locationServiceProvider = Provider<LocationService>((ref) {
+  return LocationService();
 });
 
 // SharedPreferences

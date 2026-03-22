@@ -1,0 +1,5 @@
+name: latlong2
+description: A lightweight version of latlong2 for UrbanServe, used to bypass cache corruption.
+version: 0.9.0
+environment:
+  sdk: '>=2.12.0 <4.0.0'

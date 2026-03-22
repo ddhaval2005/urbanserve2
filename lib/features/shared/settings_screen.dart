@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
             trailing: Switch(
               value: isDarkMode,
               onChanged: (v) {
-                ref.read(darkModeProvider.notifier).state = v;
+                ref.read(darkModeProvider.notifier).set(v);
               },
             ),
           ),

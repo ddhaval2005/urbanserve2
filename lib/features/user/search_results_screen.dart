@@ -71,8 +71,10 @@ class SearchResultsScreen extends ConsumerWidget {
           );
         },
         loading: () => const LoadingWidget(),
-        error: (e, _) =>
-            CustomErrorWidget(message: e.toString()),
+        error: (e, _) => CustomErrorWidget(
+          message: e.toString(),
+          onRetry: () => ref.refresh(searchProvidersProvider(query)),
+        ),
       ),
     );
   }

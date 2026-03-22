@@ -67,6 +67,8 @@ class BookingDetailScreen extends ConsumerWidget {
                 _Section(title: 'Service', children: [
                   _InfoRow('Category', booking.serviceCategory),
                   _InfoRow('Provider', booking.providerName),
+                  if (booking.priceMin > 0 || booking.priceMax > 0)
+                    _InfoRow('Estimated Price', '\$${booking.priceMin.toInt()} - \$${booking.priceMax.toInt()}'),
                 ]),
                 const SizedBox(height: 16),
                 _Section(title: 'Schedule', children: [

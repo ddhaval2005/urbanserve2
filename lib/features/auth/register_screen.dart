@@ -53,6 +53,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       );
       await ref.read(userRepositoryProvider).createUserProfile(user);
 
+      // Send email verification
+      try {
+        await ref.read(authRepositoryProvider).sendEmailVerification();
+        if (mounted) {
+          Helpers.showSnackBar(
+              context, 'Verification email sent! Please check your inbox.');
+        }
+      } catch (e) {
+        // Log or handle error if needed, but don't stop registration
+      }
+
       if (!mounted) return;
       Navigator.of(context).pushReplacementNamed(AppRouter.roleSelection);
     } catch (e) {

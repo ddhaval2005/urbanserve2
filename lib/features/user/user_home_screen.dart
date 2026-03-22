@@ -36,11 +36,18 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            // Header
-            SliverToBoxAdapter(
-              child: Padding(
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          onRefresh: () async {
+            // Refresh the top rated providers
+            return await ref.refresh(topRatedProvidersProvider.future);
+          },
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              // Header
+              SliverToBoxAdapter(
+                child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,6 +264,7 @@ class _UserHomeScreenState extends ConsumerState<UserHomeScreen> {
             const SliverToBoxAdapter(child: SizedBox(height: 20)),
           ],
         ),
+        ),
       ),
     );
   }
@@ -288,10 +296,14 @@ class _ServiceSearchDelegate extends SearchDelegate<String> {
   @override
   Widget buildResults(BuildContext context) {
     if (query.isNotEmpty) {
-      Navigator.of(context).pushNamed(
-        AppRouter.searchResults,
-        arguments: query,
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // Use the context from the Navigator specifically
+        Navigator.of(context).pushReplacementNamed(
+          AppRouter.searchResults,
+          arguments: query,
+        );
+      });
+      return const Center(child: CircularProgressIndicator());
     }
     return const SizedBox.shrink();
   }

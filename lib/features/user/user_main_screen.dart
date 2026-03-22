@@ -4,6 +4,7 @@ import 'user_home_screen.dart';
 import 'user_bookings_screen.dart';
 import 'favorites_screen.dart';
 import 'user_profile_screen.dart';
+import '../../core/widgets/verify_email_banner.dart';
 
 class UserMainScreen extends StatefulWidget {
   const UserMainScreen({super.key});
@@ -25,9 +26,18 @@ class _UserMainScreenState extends State<UserMainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const VerifyEmailBanner(),
+            Expanded(
+              child: IndexedStack(
+                index: _currentIndex,
+                children: _screens,
+              ),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

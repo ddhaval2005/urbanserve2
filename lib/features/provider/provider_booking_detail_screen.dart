@@ -67,6 +67,8 @@ class ProviderBookingDetailScreen extends ConsumerWidget {
                       Text('Service', style: AppTextStyles.titleSmall),
                       const SizedBox(height: 8),
                       _InfoRow('Category', booking.serviceCategory),
+                      if (booking.priceMin > 0 || booking.priceMax > 0)
+                        _InfoRow('Est. Price', '\$${booking.priceMin.toInt()} - \$${booking.priceMax.toInt()}'),
                       _InfoRow('Date',
                           DateFormatter.formatDate(booking.bookingDate)),
                       _InfoRow('Time', booking.timeSlot),

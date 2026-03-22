@@ -62,4 +62,10 @@ class AuthRepository {
   Future<void> updateDisplayName(String name) async {
     await _auth.currentUser?.updateDisplayName(name);
   }
+
+  Future<void> reload() async {
+    await _auth.currentUser?.reload();
+  }
+
+  bool get isEmailVerified => _auth.currentUser?.emailVerified ?? false;
 }

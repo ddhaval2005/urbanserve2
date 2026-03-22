@@ -4,6 +4,7 @@ import 'provider_dashboard_screen.dart';
 import 'provider_bookings_screen.dart';
 import 'provider_reviews_screen.dart';
 import 'provider_profile_screen.dart';
+import '../../core/widgets/verify_email_banner.dart';
 
 class ProviderMainScreen extends StatefulWidget {
   const ProviderMainScreen({super.key});
@@ -25,9 +26,18 @@ class _ProviderMainScreenState extends State<ProviderMainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const VerifyEmailBanner(),
+            Expanded(
+              child: IndexedStack(
+                index: _currentIndex,
+                children: _screens,
+              ),
+            ),
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

@@ -57,7 +57,7 @@ ios/.symlinks/
 key.properties
 google-services.json
 firebase_options.dart
-
+GoogleService-Info.plist
 
 # Symbolication related
 app.*.symbols
@@ -70,4 +70,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-.env
+
+
+
+

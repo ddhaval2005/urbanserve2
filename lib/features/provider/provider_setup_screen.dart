@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:latlong2/latlong2.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_text_styles.dart';
@@ -29,6 +32,8 @@ class _ProviderSetupScreenState extends ConsumerState<ProviderSetupScreen> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _whatsappController = TextEditingController();
+  File? _imageFile;
+  LatLng? _selectedLocation;
 
   // Step 2: Service Details
   ServiceCategory? _selectedCategory;
@@ -62,6 +67,14 @@ class _ProviderSetupScreenState extends ConsumerState<ProviderSetupScreen> {
     }
   }
 
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked != null) {
+      setState(() => _imageFile = File(picked.path));
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedCategory == null) {
@@ -74,13 +87,22 @@ class _ProviderSetupScreenState extends ConsumerState<ProviderSetupScreen> {
     try {
       final user = ref.read(authRepositoryProvider).currentUser!;
 
+      String photoUrl = user.photoURL ?? '';
+
+      // Upload image if selected
+      if (_imageFile != null) {
+        photoUrl = await ref
+            .read(storageRepositoryProvider)
+            .uploadProfileImage(user.uid, _imageFile!);
+      }
+
       final provider = ProviderModel(
         uid: user.uid,
         name: _nameController.text.trim(),
         email: user.email ?? '',
         phone: _phoneController.text.trim(),
         whatsappNumber: _whatsappController.text.trim(),
-        photoUrl: user.photoURL ?? '',
+        photoUrl: photoUrl,
         serviceCategory: _selectedCategory!.displayName,
         experience: int.tryParse(_experienceController.text) ?? 0,
         address: _addressController.text.trim(),
@@ -89,6 +111,8 @@ class _ProviderSetupScreenState extends ConsumerState<ProviderSetupScreen> {
         pincode: _pincodeController.text.trim(),
         priceMin: double.tryParse(_priceMinController.text) ?? 0,
         priceMax: double.tryParse(_priceMaxController.text) ?? 0,
+        latitude: _selectedLocation?.latitude ?? 0.0,
+        longitude: _selectedLocation?.longitude ?? 0.0,
         availableSlots: TimeSlotModel.defaultSlots(),
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
@@ -226,6 +250,38 @@ class _ProviderSetupScreenState extends ConsumerState<ProviderSetupScreen> {
           Text('Tell us about yourself',
               style: AppTextStyles.bodySmall),
           const SizedBox(height: 24),
+          Center(
+            child: GestureDetector(
+              onTap: _pickImage,
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 50,
+                    backgroundColor: AppColors.surfaceVariant,
+                    backgroundImage:
+                        _imageFile != null ? FileImage(_imageFile!) : null,
+                    child: _imageFile == null
+                        ? Icon(Icons.person, size: 50, color: AppColors.textHint)
+                        : null,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.camera_alt,
+                          size: 18, color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
           CustomTextField(
             controller: _nameController,
             hintText: 'Full Name',
@@ -356,6 +412,26 @@ class _ProviderSetupScreenState extends ConsumerState<ProviderSetupScreen> {
             prefixIcon: Icons.pin_drop_outlined,
             keyboardType: TextInputType.number,
             validator: Validators.validatePincode,
+          ),
+          const SizedBox(height: 24),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final result = await Navigator.of(context).pushNamed(
+                AppRouter.addressPicker,
+                arguments: _selectedLocation,
+              );
+              if (result is LatLng) {
+                setState(() => _selectedLocation = result);
+                Helpers.showSnackBar(context, 'Location updated from map!');
+              }
+            },
+            icon: Icon(
+              _selectedLocation != null ? Icons.location_on : Icons.map_outlined,
+              color: _selectedLocation != null ? Colors.green : AppColors.primary,
+            ),
+            label: Text(
+              _selectedLocation != null ? 'Location Selected' : 'Pick on Map',
+            ),
           ),
         ],
       ),

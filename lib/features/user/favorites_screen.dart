@@ -41,11 +41,16 @@ class FavoritesScreen extends ConsumerWidget {
               ),
             );
           }
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: providers.length,
-            itemBuilder: (context, index) {
-              final provider = providers[index];
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () async {
+              return await ref.refresh(favoriteProvidersProvider.future);
+            },
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: providers.length,
+              itemBuilder: (context, index) {
+                final provider = providers[index];
               return ProviderCard(
                 provider: provider,
                 isFavorite: true,
@@ -67,6 +72,7 @@ class FavoritesScreen extends ConsumerWidget {
                 },
               );
             },
+          ),
           );
         },
         loading: () => const LoadingWidget(),

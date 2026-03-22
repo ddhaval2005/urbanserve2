@@ -10,6 +10,8 @@ class UserModel {
   final String selectedRole;
   final bool isProviderSetupComplete;
   final List<String> favorites;
+  final double? latitude;
+  final double? longitude;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -23,6 +25,8 @@ class UserModel {
     this.selectedRole = 'user',
     this.isProviderSetupComplete = false,
     this.favorites = const [],
+    this.latitude,
+    this.longitude,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -38,6 +42,8 @@ class UserModel {
       selectedRole: map['selectedRole'] ?? 'user',
       isProviderSetupComplete: map['isProviderSetupComplete'] ?? false,
       favorites: List<String>.from(map['favorites'] ?? []),
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
       createdAt: (map['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (map['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
@@ -54,6 +60,8 @@ class UserModel {
       'selectedRole': selectedRole,
       'isProviderSetupComplete': isProviderSetupComplete,
       'favorites': favorites,
+      'latitude': latitude,
+      'longitude': longitude,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
@@ -69,6 +77,8 @@ class UserModel {
     String? selectedRole,
     bool? isProviderSetupComplete,
     List<String>? favorites,
+    double? latitude,
+    double? longitude,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -83,6 +93,8 @@ class UserModel {
       isProviderSetupComplete:
           isProviderSetupComplete ?? this.isProviderSetupComplete,
       favorites: favorites ?? this.favorites,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

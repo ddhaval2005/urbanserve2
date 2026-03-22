@@ -5,6 +5,7 @@ import '../../config/theme/app_colors.dart';
 import '../../config/theme/app_text_styles.dart';
 import '../../config/constants/string_constants.dart';
 import '../../config/routes/app_router.dart';
+import '../../core/utils/helpers.dart';
 import '../../core/widgets/loading_widget.dart';
 import '../../core/widgets/rating_stars.dart';
 import '../../providers/app_providers.dart';
@@ -129,7 +130,7 @@ class ProviderProfileScreen extends ConsumerWidget {
                 _MenuItem(
                   icon: Icons.logout_rounded,
                   title: StringConstants.logout,
-                  isDestructive: true,
+                  isDestructive: false,
                   onTap: () async {
                     final confirm = await showDialog<bool>(
                       context: context,
@@ -145,7 +146,7 @@ class ProviderProfileScreen extends ConsumerWidget {
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, true),
                             child: Text('Logout',
-                                style: TextStyle(color: AppColors.error)),
+                                style: TextStyle(color: AppColors.primary)),
                           ),
                         ],
                       ),
@@ -155,6 +156,45 @@ class ProviderProfileScreen extends ConsumerWidget {
                       if (context.mounted) {
                         Navigator.of(context).pushNamedAndRemoveUntil(
                             AppRouter.login, (r) => false);
+                      }
+                    }
+                  },
+                ),
+                _MenuItem(
+                  icon: Icons.delete_forever_rounded,
+                  title: 'Delete Account',
+                  isDestructive: true,
+                  onTap: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete Account'),
+                        content: const Text(
+                            'This action is permanent and cannot be undone. All your data will be securely erased. Are you sure you want to delete your account?'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text('Delete',
+                                style: TextStyle(color: AppColors.error)),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      try {
+                        await ref.read(authRepositoryProvider).deleteAccount();
+                        if (context.mounted) {
+                          Navigator.of(context).pushNamedAndRemoveUntil(
+                              AppRouter.login, (r) => false);
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          Helpers.showSnackBar(context, 'Error deleting account. You may need to login again first.', isError: true);
+                        }
                       }
                     }
                   },

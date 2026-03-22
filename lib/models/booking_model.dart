@@ -9,6 +9,8 @@ class BookingModel {
   final String providerName;
   final String serviceCategory;
   final String description;
+  final double priceMin;
+  final double priceMax;
   final List<String> photos;
   final DateTime bookingDate;
   final String timeSlot;
@@ -27,6 +29,8 @@ class BookingModel {
     required this.providerName,
     required this.serviceCategory,
     this.description = '',
+    this.priceMin = 0.0,
+    this.priceMax = 0.0,
     this.photos = const [],
     required this.bookingDate,
     this.timeSlot = '',
@@ -47,6 +51,8 @@ class BookingModel {
       providerName: map['providerName'] ?? '',
       serviceCategory: map['serviceCategory'] ?? '',
       description: map['description'] ?? '',
+      priceMin: (map['priceMin'] ?? 0).toDouble(),
+      priceMax: (map['priceMax'] ?? 0).toDouble(),
       photos: List<String>.from(map['photos'] ?? []),
       bookingDate:
           (map['bookingDate'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -69,6 +75,8 @@ class BookingModel {
       'providerName': providerName,
       'serviceCategory': serviceCategory,
       'description': description,
+      'priceMin': priceMin,
+      'priceMax': priceMax,
       'photos': photos,
       'bookingDate': Timestamp.fromDate(bookingDate),
       'timeSlot': timeSlot,
@@ -89,6 +97,8 @@ class BookingModel {
     String? providerName,
     String? serviceCategory,
     String? description,
+    double? priceMin,
+    double? priceMax,
     List<String>? photos,
     DateTime? bookingDate,
     String? timeSlot,
@@ -107,6 +117,8 @@ class BookingModel {
       providerName: providerName ?? this.providerName,
       serviceCategory: serviceCategory ?? this.serviceCategory,
       description: description ?? this.description,
+      priceMin: priceMin ?? this.priceMin,
+      priceMax: priceMax ?? this.priceMax,
       photos: photos ?? this.photos,
       bookingDate: bookingDate ?? this.bookingDate,
       timeSlot: timeSlot ?? this.timeSlot,

@@ -21,6 +21,8 @@ import '../../features/shared/edit_profile_screen.dart';
 import '../../features/shared/notifications_screen.dart';
 import '../../features/shared/settings_screen.dart';
 import '../../features/shared/help_support_screen.dart';
+import '../../features/shared/address_picker_screen.dart';
+import 'package:latlong2/latlong2.dart';
 
 class AppRouter {
   AppRouter._();
@@ -48,6 +50,7 @@ class AppRouter {
   static const String notifications = '/notifications';
   static const String settings = '/settings';
   static const String helpSupport = '/help-support';
+  static const String addressPicker = '/address-picker';
 
   static Route<dynamic> generateRoute(RouteSettings routeSettings) {
     switch (routeSettings.name) {
@@ -113,6 +116,9 @@ class AppRouter {
         return _buildRoute(const SettingsScreen(), routeSettings);
       case helpSupport:
         return _buildRoute(const HelpSupportScreen(), routeSettings);
+      case addressPicker:
+        final initialPos = routeSettings.arguments as LatLng?;
+        return _buildRoute(AddressPickerScreen(initialLocation: initialPos), routeSettings);
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(

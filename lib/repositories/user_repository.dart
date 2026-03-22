@@ -75,4 +75,11 @@ class UserRepository {
       return [];
     }
   }
+
+  Future<void> updateFcmToken(String uid, String token) async {
+    await _usersRef.doc(uid).update({
+      'fcmToken': token,
+      'updatedAt': Timestamp.now(),
+    });
+  }
 }

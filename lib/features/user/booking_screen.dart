@@ -27,17 +27,6 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
   final _descriptionController = TextEditingController();
   bool _isLoading = false;
 
-  final List<String> _timeSlots = [
-    '09:00 AM - 10:00 AM',
-    '10:00 AM - 11:00 AM',
-    '11:00 AM - 12:00 PM',
-    '12:00 PM - 01:00 PM',
-    '02:00 PM - 03:00 PM',
-    '03:00 PM - 04:00 PM',
-    '04:00 PM - 05:00 PM',
-    '05:00 PM - 06:00 PM',
-  ];
-
   Future<void> _selectDate() async {
     final picked = await showDatePicker(
       context: context,
@@ -83,6 +72,8 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
         providerName: provider.name,
         serviceCategory: provider.serviceCategory,
         description: _descriptionController.text.trim(),
+        priceMin: provider.priceMin,
+        priceMax: provider.priceMax,
         bookingDate: _selectedDate!,
         timeSlot: _selectedTimeSlot,
         createdAt: DateTime.now(),
@@ -191,38 +182,113 @@ class _BookingScreenState extends ConsumerState<BookingScreen> {
                 // Select time slot
                 Text('Select Time Slot', style: AppTextStyles.titleMedium),
                 const SizedBox(height: 12),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: _timeSlots.map((slot) {
-                    final isSelected = _selectedTimeSlot == slot;
-                    return GestureDetector(
-                      onTap: () => setState(() => _selectedTimeSlot = slot),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
+                Builder(
+                  builder: (context) {
+                    if (_selectedDate == null) {
+                      return Text('Please select a date first',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(color: AppColors.textHint));
+                    }
+
+                    final days = [
+                      'monday',
+                      'tuesday',
+                      'wednesday',
+                      'thursday',
+                      'friday',
+                      'saturday',
+                      'sunday'
+                    ];
+                    final dayName = days[_selectedDate!.weekday - 1];
+                    final slotConfig = provider.availableSlots[dayName];
+
+                    if (slotConfig == null || !slotConfig.isAvailable) {
+                      return Container(
+                        padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.primary
-                              : AppColors.surface,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppColors.primary
-                                : AppColors.border,
-                          ),
+                          color: AppColors.error.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Text(
-                          slot,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: isSelected
-                                ? Colors.white
-                                : AppColors.textPrimary,
-                          ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.event_busy, color: AppColors.error),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                  'Provider is not available on this day.',
+                                  style: AppTextStyles.bodyMedium
+                                      .copyWith(color: AppColors.error)),
+                            ),
+                          ],
                         ),
-                      ),
+                      );
+                    }
+
+                    // Parse start and end times (e.g. "09:00")
+                    int startHour = 9;
+                    int endHour = 18;
+                    try {
+                      startHour = int.parse(slotConfig.start.split(':')[0]);
+                      endHour = int.parse(slotConfig.end.split(':')[0]);
+                    } catch (_) {}
+
+                    final List<String> dynamicSlots = [];
+                    for (int i = startHour; i < endHour; i++) {
+                      final start = i > 12
+                          ? '${i - 12}:00 PM'
+                          : '${i == 0 ? 12 : i}:00 ${i == 12 ? 'PM' : 'AM'}';
+                      final next = i + 1;
+                      final end = next > 12
+                          ? '${next - 12}:00 PM'
+                          : '${next == 0 ? 12 : next}:00 ${next == 12 ? 'PM' : 'AM'}';
+                      
+                      // Format to always be 2 digits for hour
+                      final formattedStart = start.length == 7 ? '0$start' : start;
+                      final formattedEnd = end.length == 7 ? '0$end' : end;
+
+                      dynamicSlots.add('$formattedStart - $formattedEnd');
+                    }
+
+                    if (dynamicSlots.isEmpty) {
+                      return Text('No slots available for this date.',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(color: AppColors.textHint));
+                    }
+
+                    return Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: dynamicSlots.map((slot) {
+                        final isSelected = _selectedTimeSlot == slot;
+                        return GestureDetector(
+                          onTap: () => setState(() => _selectedTimeSlot = slot),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.primary
+                                  : AppColors.surface,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.border,
+                              ),
+                            ),
+                            child: Text(
+                              slot,
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: isSelected
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
                     );
-                  }).toList(),
+                  },
                 ),
                 const SizedBox(height: 24),
                 // Description
